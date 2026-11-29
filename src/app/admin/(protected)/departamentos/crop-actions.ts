@@ -74,28 +74,36 @@ export async function uploadCroppedImage(
   };
 }
 
-export async function resolveImageSources(  urls: string[],
+export async function resolveImageSources(
+  urls: string[],
 ): Promise<Record<string, CropMeta>> {
+  const session = await getSession();
+  if (!session) {
+    return {};
+  }
+
+  const safeUrls = urls
+    .filter((url) => /^\/media\/[a-z0-9-]+$/i.test(url))
+    .slice(0, 24);
+
   const entries = await Promise.all(
-    urls
-      .filter((url) => /^\/media\/[a-z0-9-]+$/i.test(url))
-      .map(async (url) => {
-        const id = url.split("/").pop() ?? "";
-        const result = await apiFetch<{
-          sourceUrl: string | null;
-          cropData: Record<string, number> | null;
-        }>(`/media/${id}/source`, { auth: false });
+    safeUrls.map(async (url) => {
+      const id = url.split("/").pop() ?? "";
+      const result = await apiFetch<{
+        sourceUrl: string | null;
+        cropData: Record<string, number> | null;
+      }>(`/media/${id}/source`, { auth: true });
 
-        const data = result.ok ? result.data : null;
+      const data = result.ok ? result.data : null;
 
-        return [
-          url,
-          {
-            sourceUrl: data?.sourceUrl ?? url,
-            cropData: data?.cropData ?? null,
-          },
-        ] as const;
-      }),
+      return [
+        url,
+        {
+          sourceUrl: data?.sourceUrl ?? url,
+          cropData: data?.cropData ?? null,
+        },
+      ] as const;
+    }),
   );
 
   return Object.fromEntries(entries);

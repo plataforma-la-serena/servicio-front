@@ -1,5 +1,6 @@
 "use server";
 
+import { headers } from "next/headers";
 import { redirect } from "next/navigation";
 import { apiFetch } from "@/lib/api/client";
 import { clearSessionCookie, setSessionCookie } from "@/lib/api/session";
@@ -14,6 +15,12 @@ function safeNext(raw: FormDataEntryValue | null): string {
   return value.startsWith("/admin") ? value : "/admin";
 }
 
+function clientIp(requestHeaders: Awaited<ReturnType<typeof headers>>): string | undefined {
+  const forwarded = requestHeaders.get("x-forwarded-for");
+  const candidate = forwarded?.split(",")[0]?.trim() ?? requestHeaders.get("x-real-ip")?.trim();
+  return candidate || undefined;
+}
+
 export async function loginAction(
   _prev: ActionResult,
   formData: FormData,
@@ -26,10 +33,12 @@ export async function loginAction(
     return { ok: false, error: "Completá email y contraseña." };
   }
 
+  const requestHeaders = await headers();
   const result = await apiFetch<LoginPayload>("/auth/login", {
     method: "POST",
     body: { email, password },
     auth: false,
+    clientIp: clientIp(requestHeaders),
   });
 
   if (!result.ok) {

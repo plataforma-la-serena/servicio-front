@@ -19,6 +19,8 @@ export interface ApiRequestInit {
   auth?: boolean;
   /** Token JWT explícito (flujo de login, sin cookie previa). */
   token?: string;
+  /** IP real del visitante para rate limits de api-central. */
+  clientIp?: string;
 }
 
 function headersFrom(init: ApiRequestInit, token?: string): Record<string, string> {
@@ -28,6 +30,10 @@ function headersFrom(init: ApiRequestInit, token?: string): Record<string, strin
 
   if (token) {
     headers.Authorization = `Bearer ${token}`;
+  }
+
+  if (init.clientIp) {
+    headers["x-client-ip"] = init.clientIp;
   }
 
   return headers;
