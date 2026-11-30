@@ -95,10 +95,12 @@ function fromMatches(
   return { latitude, longitude };
 }
 
+// El orden importa: !3d!4d identifica el punto exacto del lugar, mientras que
+// @lat,lng es el centro del mapa y puede estar corrido unos metros.
 const URL_PATTERNS = [
-  /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
-  /[?&](?:q|ll|query|destination|center)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i,
   /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/,
+  /[?&](?:q|ll|query|destination|center)=(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i,
+  /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/,
   /geo:(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/i,
 ];
 

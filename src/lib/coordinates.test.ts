@@ -100,6 +100,14 @@ describe("parseCoordinateInput", () => {
     ).toEqual({ latitude: -29.9027, longitude: -71.2519 });
   });
 
+  it("prioriza el punto exacto sobre el centro del mapa", () => {
+    expect(
+      parseCoordinateInput(
+        "https://www.google.com/maps/place/Algo/@-29.9000,-71.2500,17z/data=!4m2!3d-29.9027!4d-71.2519",
+      ),
+    ).toEqual({ latitude: -29.9027, longitude: -71.2519 });
+  });
+
   it("devuelve null con un enlace corto o texto inválido", () => {
     expect(parseCoordinateInput("https://maps.app.goo.gl/abc123")).toBeNull();
     expect(parseCoordinateInput("La Serena")).toBeNull();
