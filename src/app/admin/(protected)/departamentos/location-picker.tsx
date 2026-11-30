@@ -137,7 +137,7 @@ export function LocationPicker({
     const parsed = parseCoordinateInput(pasteValue);
     if (!parsed) {
       setPasteError(
-        'No pudimos leer las coordenadas. Probá con "-29.902700, -71.251900" o con el enlace de Google Maps.',
+        'No pudimos leer las coordenadas. Probá con "-29.902700, -71.251900" o con la URL completa de Google Maps. Si el enlace es corto (maps.app.goo.gl), abrilo y copiá las coordenadas.',
       );
       return;
     }
