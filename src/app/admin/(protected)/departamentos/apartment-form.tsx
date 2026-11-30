@@ -48,10 +48,14 @@ export function ApartmentForm({ apartment, onSuccess }: ApartmentFormProps) {
         photos={photosState.photos}
         safeCover={photosState.safeCover}
         urlValue={photosState.urlValue}
+        uploading={photosState.uploading}
         enhancing={enhancing}
-        enhanceError={photosState.saveError ?? enhanceError}
+        enhanceError={
+          photosState.uploadError ?? photosState.saveError ?? enhanceError
+        }
         onCover={photosState.setCoverIndex}
         onEdit={photosState.editPhoto}
+        onRemove={photosState.removePhoto}
         onEnhance={enhancePhoto}
         onUrlChange={photosState.setUrlValue}
         onFiles={photosState.handleFiles}
@@ -68,12 +72,18 @@ export function ApartmentForm({ apartment, onSuccess }: ApartmentFormProps) {
           <p className="form-hint">
             Los cambios se publican en el sitio y en el bot al guardar.
           </p>
-          <button className="button-dark" type="submit" disabled={pending}>
+          <button
+            className="button-dark"
+            type="submit"
+            disabled={pending || photosState.uploading}
+          >
             {pending
               ? "Guardando…"
-              : apartment
-                ? "Guardar cambios"
-                : "Crear departamento"}
+              : photosState.uploading
+                ? "Subiendo fotos…"
+                : apartment
+                  ? "Guardar cambios"
+                  : "Crear departamento"}
           </button>
         </div>
       </div>

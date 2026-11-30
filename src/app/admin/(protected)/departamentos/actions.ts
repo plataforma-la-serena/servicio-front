@@ -3,46 +3,44 @@
 import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import type { ActionResult } from "@/types/admin";
-import {
-  createApartment,
-  deleteApartment,
-  updateApartment,
-  uploadImage,
-} from "@/lib/api/mutations";
+import { createApartment, deleteApartment, updateApartment, uploadImage } from "@/lib/api/mutations";
 import { getSession } from "@/lib/api/session";
 import { readApartmentInput, validateImageFile } from "./apartment-input";
+import { MAX_PHOTOS } from "./photo-limits";
 
-type UploadResult =
-  | { ok: true; urls: string[] }
+export type PhotoUploadResult =
+  | { ok: true; url: string }
   | { ok: false; error: string };
 
-async function uploadImages(formData: FormData): Promise<UploadResult> {
-  const files = formData
-    .getAll("imageFiles")
-    .filter((entry): entry is File => entry instanceof File && entry.size > 0);
-
-  const urls: string[] = [];
-
-  for (const file of files) {
-    const invalid = validateImageFile(file);
-    if (invalid) {
-      return { ok: false, error: invalid };
-    }
-
-    const data = Buffer.from(await file.arrayBuffer());
-    const result = await uploadImage({
-      mimeType: file.type,
-      dataBase64: data.toString("base64"),
-    });
-
-    if (!result.ok) {
-      return { ok: false, error: "No se pudieron subir las fotos." };
-    }
-
-    urls.push(result.data.url);
+export async function uploadApartmentPhoto(
+  formData: FormData,
+): Promise<PhotoUploadResult> {
+  const session = await getSession();
+  if (!session) {
+    return { ok: false, error: "La sesión expiró. Volvé a iniciar sesión." };
   }
 
-  return { ok: true, urls };
+  const file = formData.get("file");
+  if (!(file instanceof File) || file.size === 0) {
+    return { ok: false, error: "No se recibió la foto." };
+  }
+
+  const invalid = validateImageFile(file);
+  if (invalid) {
+    return { ok: false, error: invalid };
+  }
+
+  const data = Buffer.from(await file.arrayBuffer());
+  const result = await uploadImage({
+    mimeType: file.type,
+    dataBase64: data.toString("base64"),
+  });
+
+  if (!result.ok) {
+    return { ok: false, error: "No se pudo subir la foto." };
+  }
+
+  return { ok: true, url: result.data.url };
 }
 
 function fail(error: string): ActionResult {
@@ -68,13 +66,9 @@ export async function createApartmentAction(
   if (!input) {
     return fail("Revisá los campos: título, descripción, precio y capacidad.");
   }
-
-  const uploaded = await uploadImages(formData);
-  if (!uploaded.ok) {
-    return fail(uploaded.error);
+  if (input.images.length > MAX_PHOTOS) {
+    return fail(`Podés cargar hasta ${MAX_PHOTOS} fotos por departamento.`);
   }
-
-  input.images = [...input.images, ...uploaded.urls];
 
   const result = await createApartment(input);
   if (!result.ok) {
@@ -99,13 +93,9 @@ export async function updateApartmentAction(
   if (!input) {
     return fail("Revisá los campos: título, descripción, precio y capacidad.");
   }
-
-  const uploaded = await uploadImages(formData);
-  if (!uploaded.ok) {
-    return fail(uploaded.error);
+  if (input.images.length > MAX_PHOTOS) {
+    return fail(`Podés cargar hasta ${MAX_PHOTOS} fotos por departamento.`);
   }
-
-  input.images = [...input.images, ...uploaded.urls];
 
   const result = await updateApartment(id, input);
   if (!result.ok) {
@@ -155,6 +145,13 @@ export async function saveApartmentImages(
   const session = await getSession();
   if (!session) {
     return { ok: false, error: "La sesión expiró. Volvé a iniciar sesión." };
+  }
+
+  if (images.length > MAX_PHOTOS) {
+    return {
+      ok: false,
+      error: `Podés cargar hasta ${MAX_PHOTOS} fotos por departamento.`,
+    };
   }
 
   const result = await updateApartment(id, { images, coverIndex });

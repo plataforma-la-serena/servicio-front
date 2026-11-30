@@ -2223,6 +2223,24 @@ textarea.input {
   background: var(--ink);
 }
 
+.editor-photo-remove {
+  position: absolute;
+  bottom: 8px;
+  left: 8px;
+  padding: 4px 9px;
+  background: rgba(122, 31, 31, 0.86);
+  border: 1px solid rgba(var(--sand-light-rgb), 0.25);
+  border-radius: 999px;
+  color: var(--sand-light);
+  font-size: 0.58rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.editor-photo-remove:hover {
+  background: #7a1f1f;
+}
+
 .editor-photo-enhance {
   position: absolute;
   right: 8px;

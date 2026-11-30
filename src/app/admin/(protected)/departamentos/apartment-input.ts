@@ -1,7 +1,8 @@
 import type { ApartmentInput } from "@/lib/api/mutations";
-
-const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = ["image/jpeg", "image/png"];
+import {
+  ALLOWED_IMAGE_TYPES,
+  MAX_IMAGE_BYTES,
+} from "./photo-limits";
 
 function splitList(raw: FormDataEntryValue | null): string[] {
   return String(raw ?? "")

@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import type { ChangeEvent } from "react";
+import { MAX_PHOTOS } from "./photo-limits";
 import type { ApartmentPhoto } from "./use-apartment-photos";
 
 const AI_UPSCALE_ENABLED = process.env.NEXT_PUBLIC_AI_UPSCALE === "true";
@@ -10,10 +11,12 @@ interface ApartmentPhotosProps {
   photos: ApartmentPhoto[];
   safeCover: number;
   urlValue: string;
+  uploading: boolean;
   enhancing: string | null;
   enhanceError: string | null;
   onCover: (index: number) => void;
   onEdit: (photo: ApartmentPhoto, index: number) => void;
+  onRemove: (index: number) => void;
   onEnhance: (photo: ApartmentPhoto, index: number) => void;
   onUrlChange: (value: string) => void;
   onFiles: (event: ChangeEvent<HTMLInputElement>) => void;
@@ -23,10 +26,12 @@ export function ApartmentPhotos({
   photos,
   safeCover,
   urlValue,
+  uploading,
   enhancing,
   enhanceError,
   onCover,
   onEdit,
+  onRemove,
   onEnhance,
   onUrlChange,
   onFiles,
@@ -43,7 +48,9 @@ export function ApartmentPhotos({
           </h2>
         </div>
         <span className="section-meta">
-          {hasPhotos ? `${photos.length} fotos` : "Sin fotos"}
+          {hasPhotos
+            ? `${photos.length} / ${MAX_PHOTOS} fotos`
+            : `0 / ${MAX_PHOTOS} fotos`}
         </span>
       </div>
 
@@ -53,17 +60,12 @@ export function ApartmentPhotos({
             className={`editor-photo${safeCover === index ? " is-cover" : ""}`}
             key={`${photo.src}-${index}`}
           >
-            {photo.local ? (
-              <img className="editor-photo-img" src={photo.src} alt="" />
-            ) : (
-              <Image
-                src={photo.src}
-                alt=""
-                fill
-                sizes="(max-width: 900px) 50vw, 260px"
-              />
-            )}
-            {photo.local && <span className="editor-photo-tag">Nueva</span>}
+            <Image
+              src={photo.src}
+              alt=""
+              fill
+              sizes="(max-width: 900px) 50vw, 260px"
+            />
             <button
               type="button"
               className="editor-cover"
@@ -72,16 +74,22 @@ export function ApartmentPhotos({
             >
               {safeCover === index ? "Portada" : "Usar como portada"}
             </button>
-            {!photo.local && (
-              <button
-                type="button"
-                className="editor-photo-edit"
-                onClick={() => onEdit(photo, index)}
-              >
-                Editar
-              </button>
-            )}
-            {AI_UPSCALE_ENABLED && !photo.local && (
+            <button
+              type="button"
+              className="editor-photo-edit"
+              onClick={() => onEdit(photo, index)}
+            >
+              Editar
+            </button>
+            <button
+              type="button"
+              className="editor-photo-remove"
+              onClick={() => onRemove(index)}
+              aria-label={`Eliminar foto ${index + 1}`}
+            >
+              Eliminar
+            </button>
+            {AI_UPSCALE_ENABLED && (
               <button
                 type="button"
                 className="editor-photo-enhance"
@@ -124,14 +132,16 @@ export function ApartmentPhotos({
           <input
             className="input"
             id="af-image-files"
-            name="imageFiles"
             type="file"
             accept="image/jpeg,image/png"
             multiple
+            disabled={uploading}
             onChange={onFiles}
           />
           <p className="form-hint">
-            JPG o PNG, hasta 5 MB cada una. Se agregan al guardar.
+            JPG o PNG, hasta 5 MB cada una. Máximo {MAX_PHOTOS} fotos. Se suben
+            al elegirlas y podés editarlas o eliminarlas antes de guardar.
+            {uploading ? " Subiendo…" : ""}
           </p>
         </div>
 
