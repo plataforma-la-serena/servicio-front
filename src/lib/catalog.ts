@@ -13,6 +13,8 @@ interface ApiApartment {
   images?: string[];
   coverIndex?: number;
   isActive: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
 }
 
 export interface CatalogResult {
@@ -31,6 +33,8 @@ function toApartment(item: ApiApartment): Apartment {
     images: item.images ?? [],
     coverIndex: item.coverIndex ?? 0,
     isActive: item.isActive,
+    latitude: item.latitude ?? null,
+    longitude: item.longitude ?? null,
   };
 }
 

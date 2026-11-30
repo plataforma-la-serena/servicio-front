@@ -34,6 +34,8 @@ export interface AdminApartment {
   images: string[];
   coverIndex: number;
   isActive: boolean;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export interface BookingRow {

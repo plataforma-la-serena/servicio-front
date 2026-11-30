@@ -1,4 +1,5 @@
 import type { ApartmentInput } from "@/lib/api/mutations";
+import { parseCoordinates } from "@/lib/coordinates";
 import {
   ALLOWED_IMAGE_TYPES,
   MAX_IMAGE_BYTES,
@@ -30,11 +31,18 @@ export function readApartmentInput(formData: FormData): ApartmentInput | null {
   const pricePerNight = Number(formData.get("pricePerNight"));
   const capacity = Number(formData.get("capacity"));
   const coverIndex = Number(formData.get("coverIndex") ?? 0);
+  const coordinates = parseCoordinates(
+    String(formData.get("latitude") ?? ""),
+    String(formData.get("longitude") ?? ""),
+  );
 
   if (!isTextValid(title, description)) {
     return null;
   }
   if (!isMetricValid(pricePerNight, capacity)) {
+    return null;
+  }
+  if (!coordinates.ok) {
     return null;
   }
 
@@ -48,6 +56,8 @@ export function readApartmentInput(formData: FormData): ApartmentInput | null {
     coverIndex:
       Number.isInteger(coverIndex) && coverIndex >= 0 ? coverIndex : 0,
     isActive: formData.get("isActive") === "on",
+    latitude: coordinates.value?.latitude ?? null,
+    longitude: coordinates.value?.longitude ?? null,
   };
 }
 

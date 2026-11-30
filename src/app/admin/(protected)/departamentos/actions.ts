@@ -64,7 +64,9 @@ export async function createApartmentAction(
 
   const input = readApartmentInput(formData);
   if (!input) {
-    return fail("Revisá los campos: título, descripción, precio y capacidad.");
+    return fail(
+      "Revisá los campos: título, descripción, precio, capacidad y ubicación.",
+    );
   }
   if (input.images.length > MAX_PHOTOS) {
     return fail(`Podés cargar hasta ${MAX_PHOTOS} fotos por departamento.`);
@@ -91,7 +93,9 @@ export async function updateApartmentAction(
 
   const input = readApartmentInput(formData);
   if (!input) {
-    return fail("Revisá los campos: título, descripción, precio y capacidad.");
+    return fail(
+      "Revisá los campos: título, descripción, precio, capacidad y ubicación.",
+    );
   }
   if (input.images.length > MAX_PHOTOS) {
     return fail(`Podés cargar hasta ${MAX_PHOTOS} fotos por departamento.`);

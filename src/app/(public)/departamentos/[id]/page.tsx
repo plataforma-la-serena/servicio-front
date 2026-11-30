@@ -2,9 +2,11 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ApartmentGallery } from "@/components/ApartmentGallery";
+import { ApartmentMap } from "@/components/ApartmentMap";
 import { AvailabilityCalendar } from "@/components/AvailabilityCalendar";
 import { ReserveButton } from "@/components/ReserveButton";
 import { getApartmentById } from "@/lib/catalog";
+import { googleMapsUrl } from "@/lib/coordinates";
 import { formatPrice } from "@/lib/format";
 import { SEASON_LABEL } from "@/lib/season";
 
@@ -62,6 +64,32 @@ export default async function ApartmentPage({ params }: ApartmentPageProps) {
                 <li key={feature}>{feature}</li>
               ))}
             </ul>
+
+            {apartment.latitude != null && apartment.longitude != null && (
+              <section className="detail-map" aria-labelledby="detail-map-title">
+                <div className="detail-map-head">
+                  <h2 className="detail-map-title" id="detail-map-title">
+                    Ubicación
+                  </h2>
+                  <a
+                    className="detail-map-link"
+                    href={googleMapsUrl({
+                      latitude: apartment.latitude,
+                      longitude: apartment.longitude,
+                    })}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    Abrir en Google Maps <span aria-hidden="true">↗</span>
+                  </a>
+                </div>
+                <ApartmentMap
+                  latitude={apartment.latitude}
+                  longitude={apartment.longitude}
+                  title={apartment.title}
+                />
+              </section>
+            )}
           </div>
 
           <aside className="detail-panel" aria-label="Datos de la reserva">

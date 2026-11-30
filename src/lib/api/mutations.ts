@@ -16,6 +16,8 @@ export interface ApartmentInput {
   images: string[];
   coverIndex: number;
   isActive: boolean;
+  latitude: number | null;
+  longitude: number | null;
 }
 
 export function createApartment(input: ApartmentInput) {

@@ -1,6 +1,7 @@
 "use client";
 
 import type { AdminApartment } from "@/types/admin";
+import { LocationPicker } from "./location-picker";
 
 interface ApartmentDetailsProps {
   apartment?: AdminApartment;
@@ -113,6 +114,11 @@ export function ApartmentDetails({ apartment }: ApartmentDetailsProps) {
           </label>
         </aside>
       </div>
+
+      <LocationPicker
+        initialLatitude={apartment?.latitude ?? null}
+        initialLongitude={apartment?.longitude ?? null}
+      />
     </>
   );
 }

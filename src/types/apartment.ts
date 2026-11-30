@@ -8,4 +8,6 @@ export interface Apartment {
   images: string[];
   coverIndex: number;
   isActive: boolean;
+  latitude?: number | null;
+  longitude?: number | null;
 }
