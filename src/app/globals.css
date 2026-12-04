@@ -3023,3 +3023,32 @@ textarea.input {
     height: 220px;
   }
 }
+
+/* ── Atención personal ─────────────────────────────────── */
+
+.contact-human {
+  color: var(--muted);
+  font-size: 0.86rem;
+  line-height: 1.55;
+}
+
+.contact-human a,
+.contact-phone,
+.detail-human a {
+  color: var(--sea-deep);
+  border-bottom: 1px solid var(--line-strong);
+  transition: color 180ms ease, border-color 180ms ease;
+}
+
+.contact-human a:hover,
+.contact-phone:hover,
+.detail-human a:hover {
+  color: var(--sea);
+  border-color: var(--sea);
+}
+
+.detail-human {
+  color: var(--muted);
+  font-size: 0.8rem;
+  line-height: 1.5;
+}

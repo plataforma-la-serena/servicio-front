@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { SEASON_LABEL } from "@/lib/season";
+import { humanWhatsappHref, HUMAN_WHATSAPP_LABEL } from "@/lib/whatsapp";
 
 export function SiteFooter() {
   return (
@@ -47,6 +48,18 @@ export function SiteFooter() {
               <li>La Serena, Chile</li>
               <li>Temporada {SEASON_LABEL}</li>
               <li>Atención por WhatsApp</li>
+              <li>
+                Atención personal:{" "}
+                <a
+                  href={humanWhatsappHref(
+                    "Hola, quiero hablar con una persona sobre los departamentos en La Serena.",
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {HUMAN_WHATSAPP_LABEL}
+                </a>
+              </li>
             </ul>
           </div>
         </div>

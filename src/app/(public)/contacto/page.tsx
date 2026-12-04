@@ -2,7 +2,11 @@ import type { Metadata } from "next";
 import { PageIntro } from "@/components/PageIntro";
 import { ReserveButton } from "@/components/ReserveButton";
 import { SEASON_LABEL } from "@/lib/season";
-import { hasWhatsappNumber } from "@/lib/whatsapp";
+import {
+  hasWhatsappNumber,
+  humanWhatsappHref,
+  HUMAN_WHATSAPP_LABEL,
+} from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
   title: "Contacto",
@@ -34,6 +38,19 @@ export default function ContactoPage() {
                   message="Hola, quiero consultar por los departamentos en La Serena."
                 />
               )}
+              <p className="contact-human">
+                ¿Preferís que te atienda una persona? Escribinos al{" "}
+                <a
+                  href={humanWhatsappHref(
+                    "Hola, quiero hablar con una persona sobre los departamentos en La Serena.",
+                  )}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {HUMAN_WHATSAPP_LABEL}
+                </a>
+                .
+              </p>
             </div>
 
             <dl className="contact-facts">
@@ -48,6 +65,21 @@ export default function ContactoPage() {
               <div className="contact-fact">
                 <dt>Atención</dt>
                 <dd>WhatsApp</dd>
+              </div>
+              <div className="contact-fact">
+                <dt>Atención personal</dt>
+                <dd>
+                  <a
+                    className="contact-phone"
+                    href={humanWhatsappHref(
+                      "Hola, quiero hablar con una persona sobre los departamentos en La Serena.",
+                    )}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    {HUMAN_WHATSAPP_LABEL}
+                  </a>
+                </dd>
               </div>
             </dl>
           </div>

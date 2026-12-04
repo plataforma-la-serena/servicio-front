@@ -9,6 +9,7 @@ import { getApartmentById } from "@/lib/catalog";
 import { googleMapsUrl } from "@/lib/coordinates";
 import { formatPrice } from "@/lib/format";
 import { SEASON_LABEL } from "@/lib/season";
+import { humanWhatsappHref, HUMAN_WHATSAPP_LABEL } from "@/lib/whatsapp";
 
 export const dynamic = "force-dynamic";
 
@@ -126,6 +127,20 @@ export default async function ApartmentPage({ params }: ApartmentPageProps) {
 
             <p className="detail-note">
               La disponibilidad se confirma por WhatsApp.
+            </p>
+
+            <p className="detail-human">
+              ¿Preferís atención personal? Escribinos al{" "}
+              <a
+                href={humanWhatsappHref(
+                  `Hola, quiero consultar por ${apartment.title} en La Serena.`,
+                )}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                {HUMAN_WHATSAPP_LABEL}
+              </a>
+              .
             </p>
           </aside>
         </div>

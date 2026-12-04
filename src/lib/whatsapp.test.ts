@@ -32,3 +32,16 @@ describe("whatsappHref", () => {
     );
   });
 });
+
+describe("humanWhatsappHref", () => {
+  it("arma el enlace al número de atención personal", async () => {
+    const { humanWhatsappHref, HUMAN_WHATSAPP_LABEL } = await import(
+      "./whatsapp"
+    );
+
+    expect(HUMAN_WHATSAPP_LABEL).toBe("+54 9 261 470-3862");
+    expect(humanWhatsappHref("Hola")).toBe(
+      "https://wa.me/5492614703862?text=Hola",
+    );
+  });
+});
